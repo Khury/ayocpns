@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.cpns.pematangantiu.data.ExamRules
 import com.cpns.pematangantiu.data.db.AttemptRepository
 import com.cpns.pematangantiu.data.questions.QuestionBank
+import com.cpns.pematangantiu.ui.components.ThemeMenuButton
 import com.cpns.pematangantiu.ui.components.formatClock
 import com.cpns.pematangantiu.ui.components.formatDuration
 
@@ -41,7 +42,10 @@ fun HomeScreen(repo: AttemptRepository, onStart: (Int) -> Unit, onHistory: () ->
         topBar = {
             TopAppBar(
                 title = { Text("Pematangan TIU") },
-                actions = { IconButton(onClick = onHistory) { Icon(Icons.Default.History, "Riwayat") } },
+                actions = {
+                    ThemeMenuButton()
+                    IconButton(onClick = onHistory) { Icon(Icons.Default.History, "Riwayat") }
+                },
             )
         },
     ) { pad ->

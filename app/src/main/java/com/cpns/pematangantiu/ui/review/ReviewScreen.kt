@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.cpns.pematangantiu.data.db.AnswerEntity
 import com.cpns.pematangantiu.data.questions.Question
 import com.cpns.pematangantiu.ui.components.OptionBody
-import com.cpns.pematangantiu.ui.components.QuestionPrompt
+import com.cpns.pematangantiu.ui.components.QuestionBox
 import com.cpns.pematangantiu.ui.components.formatDuration
 import com.cpns.pematangantiu.ui.components.optionLetter
 import com.cpns.pematangantiu.ui.result.AttemptViewModel
@@ -100,11 +100,8 @@ private fun ReviewCard(index: Int, q: Question, a: AnswerEntity) {
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Soal ${index + 1} · ${q.category.label}", fontWeight = FontWeight.Bold)
-                Text(status.first, color = status.second, fontWeight = FontWeight.Bold)
-            }
-            QuestionPrompt(q)
+            Text(status.first, color = status.second, fontWeight = FontWeight.Bold)
+            QuestionBox(index + 1, q)
             q.options.forEachIndexed { i, opt ->
                 val isSelected = a.selectedIndex == i
                 val isCorrect = q.correctIndex == i

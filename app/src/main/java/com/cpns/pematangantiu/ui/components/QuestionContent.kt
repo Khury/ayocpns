@@ -1,6 +1,12 @@
 package com.cpns.pematangantiu.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +26,28 @@ fun QuestionPrompt(q: Question) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(q.prompt, style = MaterialTheme.typography.bodyLarge)
         q.figure?.let { FigureRow(it) }
+    }
+}
+
+/** Kotak pembatas soal: nomor, kategori, teks soal, dan gambar. */
+@Composable
+fun QuestionBox(number: Int, q: Question) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                "Soal $number · ${q.category.label}",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            QuestionPrompt(q)
+        }
     }
 }
 

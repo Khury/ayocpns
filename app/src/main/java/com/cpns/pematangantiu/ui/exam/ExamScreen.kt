@@ -3,6 +3,7 @@ package com.cpns.pematangantiu.ui.exam
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -47,7 +50,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cpns.pematangantiu.ui.components.OptionBody
-import com.cpns.pematangantiu.ui.components.QuestionPrompt
+import com.cpns.pematangantiu.ui.components.QuestionBox
+import com.cpns.pematangantiu.ui.components.ThemeMenuButton
+import com.cpns.pematangantiu.ui.theme.LocalStatusColors
 import com.cpns.pematangantiu.ui.components.formatClock
 import com.cpns.pematangantiu.ui.theme.WrongRed
 import kotlinx.coroutines.delay
@@ -86,6 +91,7 @@ fun ExamScreen(vm: ExamViewModel, onFinished: (Long) -> Unit, onExit: () -> Unit
                 },
                 actions = {
                     TimerChip(remaining, timeUp)
+                    ThemeMenuButton()
                     IconButton(onClick = { showGrid = true }) { Icon(Icons.Default.GridView, "Daftar soal") }
                 },
             )
@@ -121,8 +127,15 @@ fun ExamScreen(vm: ExamViewModel, onFinished: (Long) -> Unit, onExit: () -> Unit
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            Text(q.category.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            QuestionPrompt(q)
+            val stripState = rememberLazyListState()
+            LaunchedEffect(vm.currentIndex) { stripState.animateScrollToItem((vm.currentIndex - 3).coerceAtLeast(0)) }
+            LazyRow(state = stripState, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(vm.questions.size) { i ->
+                    NumberCell(i + 1, vm.answers[i] != null, i == vm.currentIndex, 36.dp) { vm.goTo(i) }
+                }
+            }
+            QuestionBox(vm.currentIndex + 1, q)
+            Text("Pilih jawaban:", style = MaterialTheme.typography.labelLarge)
             q.options.forEachIndexed { i, opt ->
                 val selected = vm.answers[vm.currentIndex] == i
                 OutlinedCard(
@@ -181,36 +194,56 @@ fun ExamScreen(vm: ExamViewModel, onFinished: (Long) -> Unit, onExit: () -> Unit
             Column(Modifier.padding(16.dp)) {
                 Text("Navigasi soal", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.size(12.dp))
+                val status = LocalStatusColors.current
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     vm.questions.indices.forEach { i ->
                         val answered = vm.answers[i] != null
                         val current = i == vm.currentIndex
-                        Box(
-                            Modifier.size(44.dp)
-                                .background(
-                                    when {
-                                        current -> MaterialTheme.colorScheme.primary
-                                        answered -> MaterialTheme.colorScheme.secondaryContainer
-                                        else -> MaterialTheme.colorScheme.surfaceVariant
-                                    },
-                                    RoundedCornerShape(8.dp),
-                                )
-                                .clickable { vm.goTo(i); showGrid = false },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                "${i + 1}",
-                                fontWeight = FontWeight.Bold,
-                                color = if (current) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
+                        NumberCell(i + 1, answered, current, 44.dp) { vm.goTo(i); showGrid = false }
                     }
                 }
-                Spacer(Modifier.size(12.dp))
-                Text("Biru tua: soal aktif · Biru muda: sudah dijawab · Abu-abu: belum dijawab", style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.size(16.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LegendItem("Sudah dijawab ($answeredCount)") {
+                        Modifier.background(status.answered, RoundedCornerShape(4.dp))
+                    }
+                    LegendItem("Belum (${vm.questions.size - answeredCount})") {
+                        Modifier.background(status.unanswered, RoundedCornerShape(4.dp))
+                    }
+                    LegendItem("Soal aktif") {
+                        Modifier.border(3.dp, status.current, RoundedCornerShape(4.dp))
+                    }
+                }
                 Spacer(Modifier.size(24.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun NumberCell(number: Int, answered: Boolean, current: Boolean, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+    val status = LocalStatusColors.current
+    Box(
+        Modifier.size(size)
+            .background(if (answered) status.answered else status.unanswered, RoundedCornerShape(8.dp))
+            .then(if (current) Modifier.border(3.dp, status.current, RoundedCornerShape(8.dp)) else Modifier)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            "$number",
+            fontWeight = FontWeight.Bold,
+            color = if (answered) status.onAnswered else status.onUnanswered,
+        )
+    }
+}
+
+@Composable
+private fun LegendItem(label: String, swatch: () -> Modifier) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(16.dp).then(swatch()))
+        Spacer(Modifier.size(6.dp))
+        Text(label, style = MaterialTheme.typography.bodySmall)
     }
 }
 

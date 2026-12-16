@@ -3,8 +3,12 @@ package com.cpns.pematangantiu
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -21,14 +25,36 @@ import com.cpns.pematangantiu.ui.home.HomeScreen
 import com.cpns.pematangantiu.ui.result.AttemptViewModel
 import com.cpns.pematangantiu.ui.result.ResultScreen
 import com.cpns.pematangantiu.ui.review.ReviewScreen
+import com.cpns.pematangantiu.ui.theme.LocalThemeController
 import com.cpns.pematangantiu.ui.theme.PematanganTheme
+import com.cpns.pematangantiu.ui.theme.ThemeMode
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val repo = (application as PematanganApp).repository
-        setContent { PematanganTheme { AppNav(repo) } }
+        val app = application as PematanganApp
+        val repo = app.repository
+        val themeController = app.themeController
+        setContent {
+            val dark = when (themeController.mode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            SideEffect {
+                // Ikon status bar ikut mode yang dipilih, bukan hanya mode sistem.
+                val style = if (dark) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            CompositionLocalProvider(LocalThemeController provides themeController) {
+                PematanganTheme(themeController.mode) { AppNav(repo) }
+            }
+        }
     }
 }
 

@@ -11,11 +11,18 @@ Aplikasi Android untuk latihan SKD CPNS. Modul pertama: **Pematangan TIU**, lati
 - Soal bisa dilewati, lalu dibuka kembali lewat tombol Sebelumnya atau panel navigasi nomor soal.
 - Review: soal, jawaban yang dipilih, dan jawaban benar kalau jawaban salah atau kosong, beserta konsep dan penjelasan singkat.
 - Hasil per konsep (benar per kategori dan rata-rata waktu per soal) untuk melihat konsep mana yang paling membantu.
+- Mode terang, mode malam, atau ikuti sistem (tombol di pojok kanan atas, pilihan disimpan).
+- Soal ditampilkan dalam kotak tersendiri, terpisah dari pilihan jawaban.
+- Nomor soal berkode warna: hijau = sudah dijawab, abu-abu = belum, bingkai = soal aktif. Tampil sebagai baris nomor di atas soal dan sebagai panel navigasi lengkap.
 - Riwayat semua percobaan. Semua data disimpan lokal di perangkat (Room/SQLite), tanpa server.
 
 Skor mengikuti TIU: benar 5, salah atau kosong 0 (maksimal 175).
 
 Acuan aturan: KepmenPANRB No. 674 Tahun 2026, SKD 110 soal (TWK 30, TIU 35, TKP 45) dalam 100 menit.
+
+## APK
+
+APK debug terbaru ada di folder [`apk/`](apk/).
 
 ## Tech stack
 
