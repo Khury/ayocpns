@@ -1,1 +1,37 @@
 # ayocpns
+
+Aplikasi Android untuk latihan SKD CPNS. Modul pertama: **Pematangan TIU**, latihan konsep TIU yang bisa dikerjakan tanpa coretan.
+
+## Fitur
+
+- 5 paket soal, masing-masing 35 soal (sama dengan jumlah soal TIU di SKD 2026).
+- Komposisi per paket: 8 silogisme dasar, 12 persen ↔ pecahan, 8 angka hafalan, 7 figural.
+- Timer 33:20 (waktu SKD 100 menit ÷ 3). Saat waktu habis muncul pemberitahuan, tetapi pengerjaan tetap bisa dilanjutkan; waktu lebihnya ditampilkan.
+- Lama pengerjaan dicatat, total dan per soal (termasuk saat soal dibuka kembali).
+- Soal bisa dilewati, lalu dibuka kembali lewat tombol Sebelumnya atau panel navigasi nomor soal.
+- Review: soal, jawaban yang dipilih, dan jawaban benar kalau jawaban salah atau kosong, beserta konsep dan penjelasan singkat.
+- Hasil per konsep (benar per kategori dan rata-rata waktu per soal) untuk melihat konsep mana yang paling membantu.
+- Riwayat semua percobaan. Semua data disimpan lokal di perangkat (Room/SQLite), tanpa server.
+
+Skor mengikuti TIU: benar 5, salah atau kosong 0 (maksimal 175).
+
+Acuan aturan: KepmenPANRB No. 674 Tahun 2026, SKD 110 soal (TWK 30, TIU 35, TKP 45) dalam 100 menit.
+
+## Tech stack
+
+Kotlin, Jetpack Compose (Material 3), Navigation Compose, Room. minSdk 26 (Android 8.0), targetSdk 35.
+
+## Struktur
+
+- `data/questions/`: bank soal. Soal dibangkitkan secara deterministik dari seed paket, jadi isi paket selalu sama dan review tetap cocok dengan soal yang dikerjakan. Mengubah generator akan mengubah isi paket dan membuat review lama tidak cocok lagi.
+- `data/db/`: Room (tabel `attempts` dan `attempt_answers`).
+- `ui/`: layar beranda, tes, hasil, review, riwayat. Gambar figural digambar dengan Canvas (`ui/components/FigurePanel.kt`).
+
+## Build
+
+```bash
+./gradlew :app:testDebugUnitTest   # uji bank soal
+./gradlew :app:assembleDebug       # APK di app/build/outputs/apk/debug/
+```
+
+Butuh JDK 17+ dan Android SDK (platform 35). Buka folder ini di Android Studio, atau isi `sdk.dir` di `local.properties`.

@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Pematangan" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#1F4E8C</item>
+    </style>
+</resources>
