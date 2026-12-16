@@ -17,7 +17,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.cpns.pematangantiu.data.TargetStore
+import com.cpns.pematangantiu.data.TestType
 import com.cpns.pematangantiu.data.db.AttemptRepository
+import com.cpns.pematangantiu.ui.pematangan.PackageListScreen
 import com.cpns.pematangantiu.ui.exam.ExamScreen
 import com.cpns.pematangantiu.ui.exam.ExamViewModel
 import com.cpns.pematangantiu.ui.history.HistoryScreen
@@ -52,25 +55,32 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             CompositionLocalProvider(LocalThemeController provides themeController) {
-                PematanganTheme(themeController.mode) { AppNav(repo) }
+                PematanganTheme(themeController.mode) { AppNav(repo, app.targets) }
             }
         }
     }
 }
 
 @Composable
-private fun AppNav(repo: AttemptRepository) {
+private fun AppNav(repo: AttemptRepository, targets: TargetStore) {
     val nav = rememberNavController()
     NavHost(nav, startDestination = "home") {
         composable("home") {
-            HomeScreen(repo, onStart = { nav.navigate("exam/$it") }, onHistory = { nav.navigate("history") })
+            HomeScreen(
+                repo, targets,
+                onOpen = { type -> if (type == TestType.TIU_MATANG) nav.navigate("pematangan") },
+                onHistory = { nav.navigate("history") },
+            )
+        }
+        composable("pematangan") {
+            PackageListScreen(repo, onStart = { nav.navigate("exam/$it") }, onBack = { nav.popBackStack() })
         }
         composable("exam/{pkg}", listOf(navArgument("pkg") { type = NavType.IntType })) { entry ->
             val pkg = entry.arguments!!.getInt("pkg")
             val vm: ExamViewModel = viewModel(factory = viewModelFactory { initializer { ExamViewModel(pkg, repo) } })
             ExamScreen(
                 vm,
-                onFinished = { id -> nav.navigate("result/$id") { popUpTo("home") } },
+                onFinished = { id -> nav.navigate("result/$id") { popUpTo("pematangan") } },
                 onExit = { nav.popBackStack() },
             )
         }
@@ -80,7 +90,7 @@ private fun AppNav(repo: AttemptRepository) {
             ResultScreen(
                 vm,
                 onReview = { nav.navigate("review/$id") },
-                onRetry = { p -> nav.navigate("exam/$p") { popUpTo("home") } },
+                onRetry = { p -> nav.navigate("exam/$p") { popUpTo("pematangan") } },
                 onHome = { nav.popBackStack("home", inclusive = false) },
             )
         }

@@ -30,6 +30,9 @@ abstract class AttemptDao {
     @Query("SELECT * FROM attempt_answers WHERE attemptId = :id ORDER BY questionIndex")
     abstract suspend fun getAnswers(id: Long): List<AnswerEntity>
 
+    @Query("SELECT * FROM attempts WHERE packageId = :packageId AND testType = :testType ORDER BY finishedAt DESC LIMIT 1")
+    abstract suspend fun lastAttempt(packageId: Int, testType: String): AttemptEntity?
+
     @Query("DELETE FROM attempts WHERE id = :id")
     abstract suspend fun delete(id: Long)
 }

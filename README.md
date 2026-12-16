@@ -1,6 +1,10 @@
 # ayocpns
 
-Aplikasi Android untuk latihan SKD CPNS. Modul pertama: **Pematangan TIU**, latihan konsep TIU yang bisa dikerjakan tanpa coretan.
+Aplikasi Android untuk latihan SKD CPNS.
+
+Menu tes: SKD utuh, TWK, TIU (Pematangan TIU dan TIU sebenarnya), dan TKP. Yang sudah dibangun baru **Pematangan TIU**, latihan konsep TIU yang bisa dikerjakan tanpa coretan; menu lainnya menampilkan pemberitahuan bahwa fiturnya belum dibangun.
+
+Beranda menampilkan passing grade SKD 2026 (TWK 65/150, TIU 80/175, TKP 166/225), target nilai pribadi per tes yang bisa diatur sendiri, dan grafik nilai 10 percobaan terakhir dengan garis passing grade dan target.
 
 ## Fitur
 
@@ -8,6 +12,7 @@ Aplikasi Android untuk latihan SKD CPNS. Modul pertama: **Pematangan TIU**, lati
 - Komposisi per paket: 8 silogisme dasar, 12 persen ↔ pecahan, 8 angka hafalan, 7 figural.
 - Timer 33:20 (waktu SKD 100 menit ÷ 3). Saat waktu habis muncul pemberitahuan, tetapi pengerjaan tetap bisa dilanjutkan; waktu lebihnya ditampilkan.
 - Lama pengerjaan dicatat, total dan per soal (termasuk saat soal dibuka kembali).
+- Urutan pilihan jawaban diacak setiap kali tes dimulai dan tetap sama selama tes itu. Jika paket pernah dikerjakan, jawaban benar dipindah dari huruf sebelumnya. Review memakai urutan yang sama seperti saat tes.
 - Soal bisa dilewati, lalu dibuka kembali lewat tombol Sebelumnya atau panel navigasi nomor soal.
 - Review: soal, jawaban yang dipilih, dan jawaban benar kalau jawaban salah atau kosong, beserta konsep dan penjelasan singkat.
 - Hasil per konsep (benar per kategori dan rata-rata waktu per soal) untuk melihat konsep mana yang paling membantu.

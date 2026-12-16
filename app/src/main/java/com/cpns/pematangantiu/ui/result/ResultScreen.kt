@@ -69,10 +69,10 @@ fun ResultScreen(vm: AttemptViewModel, onReview: () -> Unit, onRetry: (Int) -> U
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Category.entries.forEach { cat ->
-                        val items = d.items.filter { it.first.category == cat }
+                        val items = d.items.filter { it.question.category == cat }
                         if (items.isEmpty()) return@forEach
-                        val correct = items.count { it.second.isCorrect }
-                        val avg = items.sumOf { it.second.timeSpentMs } / items.size
+                        val correct = items.count { it.answer.isCorrect }
+                        val avg = items.sumOf { it.answer.timeSpentMs } / items.size
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(cat.label, fontWeight = FontWeight.SemiBold)
                             Text("$correct/${items.size} benar · rata-rata ${formatDuration(avg)}/soal")

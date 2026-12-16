@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cpns.pematangantiu.data.ExamRules
+import com.cpns.pematangantiu.data.OptionShuffler
 import com.cpns.pematangantiu.data.db.AttemptRepository
 import com.cpns.pematangantiu.data.questions.QuestionBank
 import kotlinx.coroutines.launch
@@ -26,6 +27,17 @@ class ExamViewModel(val packageId: Int, private val repo: AttemptRepository) : V
         private set
     val answers = mutableStateListOf<Int?>().apply { repeat(questions.size) { add(null) } }
 
+    /** Urutan tampil pilihan per soal; null sampai selesai disiapkan (sekejap saat mulai). */
+    var optionOrders by mutableStateOf<List<List<Int>>?>(null)
+        private set
+
+    init {
+        viewModelScope.launch {
+            val previous = repo.previousCorrectPositions(packageId)
+            optionOrders = OptionShuffler.orders(questions.map { it.correctIndex }, 5, previous)
+        }
+    }
+
     var timeUpAcknowledged by mutableStateOf(false)
     var finishedAttemptId by mutableStateOf<Long?>(null)
         private set
@@ -33,6 +45,7 @@ class ExamViewModel(val packageId: Int, private val repo: AttemptRepository) : V
 
     fun elapsedMs(): Long = SystemClock.elapsedRealtime() - startedAtClock
 
+    /** @param option indeks pilihan asli (bukan posisi tampil). */
     fun select(option: Int) {
         answers[currentIndex] = option
     }
@@ -57,6 +70,7 @@ class ExamViewModel(val packageId: Int, private val repo: AttemptRepository) : V
     }
 
     fun submit() {
+        val orders = optionOrders ?: return
         if (saving) return
         saving = true
         accumulate()
@@ -67,6 +81,7 @@ class ExamViewModel(val packageId: Int, private val repo: AttemptRepository) : V
                 questions = questions,
                 selected = answers.toList(),
                 timeSpentMs = timeSpent.toList(),
+                optionOrders = orders,
                 startedAt = startedAtWall,
                 finishedAt = System.currentTimeMillis(),
                 durationMs = duration,

@@ -136,7 +136,9 @@ fun ExamScreen(vm: ExamViewModel, onFinished: (Long) -> Unit, onExit: () -> Unit
             }
             QuestionBox(vm.currentIndex + 1, q)
             Text("Pilih jawaban:", style = MaterialTheme.typography.labelLarge)
-            q.options.forEachIndexed { i, opt ->
+            val order = vm.optionOrders?.get(vm.currentIndex) ?: q.options.indices.toList()
+            order.forEachIndexed { pos, i ->
+                val opt = q.options[i]
                 val selected = vm.answers[vm.currentIndex] == i
                 OutlinedCard(
                     onClick = { vm.select(i) },
@@ -147,7 +149,7 @@ fun ExamScreen(vm: ExamViewModel, onFinished: (Long) -> Unit, onExit: () -> Unit
                         Modifier.fillMaxWidth()
                             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
                             .padding(14.dp),
-                    ) { OptionBody(i, opt) }
+                    ) { OptionBody(pos, opt) }
                 }
             }
             if (vm.answers[vm.currentIndex] != null) {

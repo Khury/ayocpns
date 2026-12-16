@@ -21,6 +21,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,7 @@ import com.cpns.pematangantiu.ui.theme.WrongRed
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(repo: AttemptRepository, onOpen: (Long) -> Unit, onBack: () -> Unit) {
-    val attempts by repo.observeAttempts().collectAsState(initial = emptyList())
+    val attempts by remember { repo.observeAttempts() }.collectAsState(initial = emptyList())
     Scaffold(
         topBar = {
             TopAppBar(
@@ -51,7 +52,7 @@ fun HistoryScreen(repo: AttemptRepository, onOpen: (Long) -> Unit, onBack: () ->
                 Card(onClick = { onOpen(a.id) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Paket ${a.packageId}", fontWeight = FontWeight.Bold)
+                            Text("Pematangan TIU · Paket ${a.packageId}", fontWeight = FontWeight.Bold)
                             Text("${a.score}/${a.totalQuestions * 5}", fontWeight = FontWeight.Bold)
                         }
                         Text(formatDate(a.finishedAt), style = MaterialTheme.typography.bodySmall)

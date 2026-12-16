@@ -65,7 +65,7 @@ fun ReviewScreen(vm: AttemptViewModel, onBack: () -> Unit) {
             return@Scaffold
         }
         val shown = d.items.withIndex().filter { (_, it) ->
-            val a = it.second
+            val a = it.answer
             when (filter) {
                 Filter.ALL -> true
                 Filter.WRONG -> a.selectedIndex != null && !a.isCorrect
@@ -86,13 +86,13 @@ fun ReviewScreen(vm: AttemptViewModel, onBack: () -> Unit) {
                 }
             }
             if (shown.isEmpty()) item { Text("Tidak ada soal pada filter ini.") }
-            items(shown, key = { it.index }) { (i, pair) -> ReviewCard(i, pair.first, pair.second) }
+            items(shown, key = { it.index }) { (i, item) -> ReviewCard(i, item.question, item.answer, item.order) }
         }
     }
 }
 
 @Composable
-private fun ReviewCard(index: Int, q: Question, a: AnswerEntity) {
+private fun ReviewCard(index: Int, q: Question, a: AnswerEntity, order: List<Int>) {
     val status = when {
         a.selectedIndex == null -> "Tidak dijawab" to WarnAmber
         a.isCorrect -> "Benar" to CorrectGreen
@@ -102,7 +102,9 @@ private fun ReviewCard(index: Int, q: Question, a: AnswerEntity) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(status.first, color = status.second, fontWeight = FontWeight.Bold)
             QuestionBox(index + 1, q)
-            q.options.forEachIndexed { i, opt ->
+            // Pilihan ditampilkan dengan urutan yang sama seperti saat tes dikerjakan.
+            order.forEachIndexed { pos, i ->
+                val opt = q.options[i]
                 val isSelected = a.selectedIndex == i
                 val isCorrect = q.correctIndex == i
                 // Jawaban benar hanya disorot kalau jawaban kita salah atau kosong.
@@ -118,7 +120,7 @@ private fun ReviewCard(index: Int, q: Question, a: AnswerEntity) {
                     border = BorderStroke(if (borderColor != null) 2.dp else 1.dp, borderColor ?: MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Column(Modifier.padding(12.dp)) {
-                        OptionBody(i, opt)
+                        OptionBody(pos, opt)
                         when {
                             isSelected && a.isCorrect -> Text("Jawaban Anda (benar)", color = CorrectGreen, style = MaterialTheme.typography.labelMedium)
                             isSelected -> Text("Jawaban Anda", color = WrongRed, style = MaterialTheme.typography.labelMedium)
@@ -128,8 +130,8 @@ private fun ReviewCard(index: Int, q: Question, a: AnswerEntity) {
                 }
             }
             val summary = buildString {
-                append("Jawaban Anda: ").append(a.selectedIndex?.let { optionLetter(it) } ?: "-")
-                if (!a.isCorrect) append(" · Jawaban benar: ").append(optionLetter(q.correctIndex))
+                append("Jawaban Anda: ").append(a.selectedIndex?.let { optionLetter(order.indexOf(it)) } ?: "-")
+                if (!a.isCorrect) append(" · Jawaban benar: ").append(optionLetter(order.indexOf(q.correctIndex)))
                 append(" · Waktu: ").append(formatDuration(a.timeSpentMs))
             }
             Text(summary, style = MaterialTheme.typography.bodySmall)
